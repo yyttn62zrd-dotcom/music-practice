@@ -18,7 +18,7 @@ p{margin:14px 0 0}.n{color:var(--soft);font-size:15px}label{display:flex;gap:10p
 <div class="per"><button data-p="" aria-pressed="true">הכול</button><button data-p="30">חודש</button><button data-p="7">שבוע</button></div>
 <p class="big" id="v" role="status">טוען…</p>
 <table><thead><tr><th>תרגיל</th><th>הושלם</th><th>ציון ממוצע</th><th>זמן לשאלה</th></tr></thead><tbody id="b"></tbody></table>
-<p class="n">הזמן הוא ממוצע מקורב. הנתונים מתעדכנים תוך כדקה.</p>
+<p class="n">הזמן הוא ממוצע מקורב. הנתונים מתעדכנים תוך כדקה. הספירה מתחילה ב-1.1.2027 בשעה 12:00.</p>
 <label><input type="checkbox" id="me">לא לספור את המכשיר הזה</label><p><button id="out">יציאה</button></p></div></main>
 <script src="stats.js"></script><script>
 const EXS=[['steps','מבנה הסולם: סולם מלא',3],['steps-part','מבנה הסולם: סולם חלקי',3],['scale','בניית סולם מז׳ורי',3],['seconds','סקונדות בשמיעה',10],['thirds','טרצות בשמיעה',10],['mix','סקונדה או טרצה?',10],['cons','קונסוננס או דיסוננס?',8],['read','קריאת מרווחים',10],['place','בניית מרווח',8]];
@@ -27,12 +27,14 @@ const f=document.getElementById('f'),d=document.getElementById('d'),k=document.g
 let key='';try{key=localStorage.getItem('stats-key')||''}catch(e){}
 const show=(on,msg='')=>{d.hidden=!on;f.hidden=on;er.textContent=msg};
 const forget=msg=>{key='';run++;try{localStorage.removeItem('stats-key')}catch(e){}b.innerHTML='';v.textContent='';k.value='';show(false,msg)};
+/* תחילת הספירה, בשעה עגולה כי GoatCounter סופר לפי שעות. מה שלפניה לא נכלל בדף */
+const T0=new Date('2027-01-01T10:00:00Z');
 /* כל הספירות לתקופה, עד 100 נתיבים בכל פנייה */
-const all=async per=>{const now=new Date(),st=per?new Date(now-per*864e5):new Date('2027-01-01T00:00:00Z'),got={},ids=[];st.setUTCMinutes(0,0,0);
+const all=async per=>{const now=new Date(),early=now<T0,w=new Date(now-(per||1)*864e5);w.setUTCMinutes(0,0,0);const st=early||per&&w>T0?w:T0,got={},ids=[];
  for(let i=0;i<10;i++){const q=new URLSearchParams({limit:100,start:st.toISOString().replace(/\.\d+/,'')});if(ids.length)q.set('exclude_paths',ids.join(','));
   const r=await fetch(`https://${GC}.goatcounter.com/api/v0/stats/hits?${q}`,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},credentials:'omit',cache:'no-store'});if(!r.ok)throw r.status;
   const j=await r.json();for(const h of j.hits||[]){got[h.path]=(got[h.path]||0)+h.count;ids.push(h.path_id)}if(!j.more)break}
- return got};
+ return early?{}:got};
 const load=async per=>{const me=++run;if(!GC){show(true);v.textContent='הסטטיסטיקה עוד לא חוברה.';return}if(!key)return show(false);show(true);v.textContent='טוען…';b.innerHTML='';
  try{const g=await all(per);if(me!==run)return;try{localStorage.setItem('stats-key',key)}catch(e){}
   const rows=EXS.map(([id,t,n])=>{const s=[...Array(n+1).keys()].map(r=>g[scoreEv(id,r)]||0),c=s.reduce((x,y)=>x+y,0);if(!c)return[t,0];
