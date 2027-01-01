@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-stats="1"><head><meta charset="utf-8"><title>סטטיסטיקה: תרגול תורת המוזיקה</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11181d);--ink:light-dark(#17242c,#eaf3f8);--soft:light-dark(#55656f,#a9bcc7);--line:light-dark(#d6e1e7,#33444f);--pick:light-dark(#2077a6,#7fc8ee)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,"Arial Hebrew",Arial,sans-serif}
+h1{font:400 30px/1.15 "Suez One","Arial Hebrew",Arial,serif;margin:0}header{background:#2077a6;color:#fff;padding:22px 16px}main{max-width:720px;margin:auto;padding:16px}
+.per{display:flex;gap:8px;margin-bottom:16px}button{font:600 16px Assistant,Arial,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:22px;background:none;color:inherit}button[aria-pressed=true]{border-color:var(--pick);color:var(--pick)}
+.big{font-size:20px;margin:0 0 12px}.big b{font-size:30px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:10px 4px;border-bottom:1px solid var(--line)}thead th{font-size:14px;color:var(--soft);font-weight:600}tbody th{font-weight:600}
+p{margin:14px 0 0}.n{color:var(--soft);font-size:15px}label{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px}input[type=checkbox]{width:20px;height:20px}#k{display:block;width:100%;min-height:48px;margin:6px 0 12px;padding:0 12px;border:2px solid var(--line);border-radius:10px;font:16px Assistant,Arial,sans-serif;background:none;color:inherit;direction:ltr}[hidden]{display:none!important}#er{color:light-dark(#9a4a00,#ffb469);font-weight:600}
+</style></head><body><header><h1>סטטיסטיקה</h1></header><main>
+<form id="f" hidden><input type="text" name="username" autocomplete="username" value="stats" hidden>
+<label for="k" style="display:block;min-height:0">מפתח הצפייה</label><input id="k" type="password" name="password" autocomplete="current-password" required>
+<button>כניסה</button><p id="er" role="alert"></p><p class="n">המפתח נשמר רק במכשיר הזה.</p></form>
+<div id="d" hidden>
+<div class="per"><button data-p="" aria-pressed="true">הכול</button><button data-p="30">חודש</button><button data-p="7">שבוע</button></div>
+<p class="big" id="v" role="status">טוען…</p>
+<table><thead><tr><th>תרגיל</th><th>הושלם</th><th>ציון ממוצע</th><th>זמן לשאלה</th></tr></thead><tbody id="b"></tbody></table>
+<p class="n">הזמן הוא ממוצע מקורב. הנתונים מתעדכנים תוך כדקה.</p>
+<label><input type="checkbox" id="me">לא לספור את המכשיר הזה</label><p><button id="out">יציאה</button></p></div></main>
+<script src="stats.js"></script><script>
+const EXS=[['steps','מבנה הסולם: סולם מלא',3],['steps-part','מבנה הסולם: סולם חלקי',3],['scale','בניית סולם מז׳ורי',3],['seconds','סקונדות בשמיעה',10],['thirds','טרצות בשמיעה',10],['mix','סקונדה או טרצה?',10],['cons','קונסוננס או דיסוננס?',8],['read','קריאת מרווחים',10],['place','בניית מרווח',8]];
+const v=document.getElementById('v'),b=document.getElementById('b'),me=document.getElementById('me');let run=0;
+const f=document.getElementById('f'),d=document.getElementById('d'),k=document.getElementById('k'),er=document.getElementById('er');
+let key='';try{key=localStorage.getItem('stats-key')||''}catch(e){}
+const show=(on,msg='')=>{d.hidden=!on;f.hidden=on;er.textContent=msg};
+const forget=msg=>{key='';run++;try{localStorage.removeItem('stats-key')}catch(e){}b.innerHTML='';v.textContent='';k.value='';show(false,msg)};
+/* כל הספירות לתקופה, עד 100 נתיבים בכל פנייה */
+const all=async per=>{const now=new Date(),st=per?new Date(now-per*864e5):new Date('2027-01-01T00:00:00Z'),got={},ids=[];st.setUTCMinutes(0,0,0);
+ for(let i=0;i<10;i++){const q=new URLSearchParams({limit:100,start:st.toISOString().replace(/\.\d+/,'')});if(ids.length)q.set('exclude_paths',ids.join(','));
+  const r=await fetch(`https://${GC}.goatcounter.com/api/v0/stats/hits?${q}`,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},credentials:'omit',cache:'no-store'});if(!r.ok)throw r.status;
+  const j=await r.json();for(const h of j.hits||[]){got[h.path]=(got[h.path]||0)+h.count;ids.push(h.path_id)}if(!j.more)break}
+ return got};
+const load=async per=>{const me=++run;if(!GC){show(true);v.textContent='הסטטיסטיקה עוד לא חוברה.';return}if(!key)return show(false);show(true);v.textContent='טוען…';b.innerHTML='';
+ try{const g=await all(per);if(me!==run)return;try{localStorage.setItem('stats-key',key)}catch(e){}
+  const rows=EXS.map(([id,t,n])=>{const s=[...Array(n+1).keys()].map(r=>g[scoreEv(id,r)]||0),c=s.reduce((x,y)=>x+y,0);if(!c)return[t,0];
+   const m=TB.map((x,i)=>g[timeEv(id,i)]||0),z=m.reduce((x,y)=>x+y,0);
+   return[t,c,Math.round(100*s.reduce((x,y,r)=>x+y*r,0)/c/n)+'%',z?Math.round(m.reduce((x,y,i)=>x+y*TB[i][1],0)/z)+' שנ׳':'–']});
+  v.innerHTML=`<b>${+(g['/app']||0)}</b> כניסות`;
+  b.innerHTML=rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]||'–'}</td><td>${r[3]||'–'}</td></tr>`).join('')}
+ catch(e){if(me!==run)return;if(e===401||e===403)forget('המפתח לא התקבל. כדאי להעתיק אותו שוב.');else v.textContent='לא הצלחתי לטעון את הנתונים. כדאי לנסות שוב בעוד דקה.'}};
+f.onsubmit=e=>{e.preventDefault();key=k.value.trim();load('')};document.getElementById('out').onclick=()=>forget('');
+document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{document.querySelectorAll('[data-p]').forEach(y=>y.setAttribute('aria-pressed',y===x));load(x.dataset.p)});
+try{me.checked=localStorage.getItem('skipgc')==='t'}catch(e){}me.onchange=()=>localStorage.setItem('skipgc',me.checked?'t':'f');
+load('');
+</script></body></html>

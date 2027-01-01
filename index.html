@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>תרגול תורת המוזיקה</title>
+<meta name="claude:search" content="אפליקציית תרגול בעברית בתורת המוזיקה ופיתוח שמיעה: סולם מז׳ורי, סקונדות וטרצות. התלמיד מאזין למרווחים, בונה סולמות על מקלדת, קורא מרווחים בחמשה ומקבל משוב מיד. Hebrew ear training and music theory practice app with a playable piano keyboard on a deep sky blue header, in the spirit of an interval trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11181d);--ink:light-dark(#17242c,#eaf3f8);--soft:light-dark(#55656f,#a9bcc7);--line:light-dark(#d6e1e7,#33444f);--felt:#2077a6;--deep:#165a80;--pick:light-dark(#2077a6,#7fc8ee);--ok:light-dark(#1a7543,#68d193);--okbg:light-dark(#dcf3e3,#143a24);--no:light-dark(#9a4a00,#ffb469);--nobg:light-dark(#ffecd6,#452a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,"Arial Hebrew",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Suez One","Arial Hebrew",Arial,serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+.in{max-width:1040px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--felt);color:#fff;padding-block:26px 0}
+header h1{font-size:clamp(34px,7vw,50px)}
+header .top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;padding-bottom:20px}
+header p{font-size:18px;max-width:34em}
+button{font-family:inherit;font-weight:600;font-size:17px;line-height:1.25;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--pick);outline-offset:3px}
+header :focus-visible{outline-color:#fff}
+.b{padding:10px 20px;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.b.main{background:var(--felt);border-color:var(--felt);color:#fff}
+header .b{background:#fff;border-color:#fff;color:var(--deep)}
+/* מקלדת */
+.kb{direction:ltr;position:relative;display:flex;height:clamp(150px,34vw,230px);background:#141b20;border-top:7px solid #6d0c1c;padding:0 2px 3px;border-radius:0 0 8px 8px;user-select:none;-webkit-user-select:none}
+header .kb{border-radius:0;padding-bottom:0}
+.kb button{padding:0;position:relative}
+.kb .w{flex:1;background:linear-gradient(#e2e7ea,#fff 14%);color:#17242c;border-radius:0 0 6px 6px;margin-inline:1px;display:flex;align-items:end;justify-content:center;padding-bottom:10px;font-size:15px;box-shadow:inset 0 -6px 0 #cfd8dd}
+.kb .k{position:absolute;top:0;height:60%;background:linear-gradient(#2f383e,#0c1013 88%,#3e484e 89%);border-radius:0 0 5px 5px;z-index:1}
+.kb button.on{background:#ffd447;color:#17242c}.kb .ok{background:#62ddd3;color:#06302d}.kb .bad{background:#f0923a;color:#17242c}.kb .k.ok:not(.on){background:#0d958f}
+/* רשימת תרגילים */
+main{padding-block:30px 60px}
+.les{margin-bottom:44px}
+.les h2{font-size:32px;margin-bottom:6px}
+.les>p{color:var(--soft)}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:44px;margin-top:14px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:start;padding:16px 0;border-bottom:1px solid var(--line);align-items:center;width:100%}
+.ex b{font-size:20px;line-height:1.2}.ex:hover b{color:var(--pick)}
+.ex span{color:var(--soft);font-weight:400;grid-column:1}
+.ex i{font-style:normal;grid-column:2;grid-row:1/3;font-weight:700;color:var(--ok);white-space:nowrap}
+.ex small{display:block;font-size:14px;font-weight:600}.ex i.go{color:var(--pick)}
+details{margin-top:22px;border-radius:8px;background:light-dark(#edf5f9,#1c2930);padding:4px 18px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+dl{margin:0 0 14px}dt{font-weight:700}dd{margin:0 0 10px}
+#sig{width:fit-content;margin:0 auto 8px;padding:1px 12px;border-radius:14px;font-weight:700;text-align:center;visibility:hidden}#sig.in{visibility:visible}#sig.glow{animation:sig 2.2s ease-out}@keyframes sig{0%{opacity:0;transform:scale(.9)}18%,55%{opacity:1;background:#ffd447;color:#17242c;box-shadow:0 0 18px 6px #ffd447b0;transform:scale(1.06)}100%{background:transparent;box-shadow:0 0 0 0 transparent;transform:none}}@media(prefers-reduced-motion:reduce){#sig.glow{animation:none}}
+.note a{color:var(--pick)}.note{color:var(--soft);font-size:15px}
+/* תרגיל */
+.bar{background:var(--felt);color:#fff}
+.bar .in{display:flex;align-items:center;gap:12px;min-height:50px}
+.bar button{padding:0 14px;border-radius:8px;background:var(--deep)}
+.bar h1{font-size:20px;flex:1}
+.prog{direction:rtl;display:flex;gap:4px;margin-bottom:10px}
+.prog i{flex:1;height:6px;border-radius:4px;background:var(--line)}
+.prog .r{background:var(--ok)}.prog .x{background:var(--no)}.prog .c{background:var(--ink)}
+.play{max-width:660px;margin:auto;padding-block:10px 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.opts span{color:var(--soft)}
+.opts button{border:2px solid var(--line);border-radius:22px;padding:4px 16px}
+.opts [aria-pressed=true]{border-color:var(--pick);color:var(--pick)}
+.q{font-size:22px;margin-bottom:8px}
+.listen{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;border-radius:10px;background:var(--felt);color:#fff;font-size:19px;margin-bottom:8px}
+.listen svg{width:26px;fill:#fff}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ans button{min-height:46px;border:2px solid var(--line);border-radius:10px;font-size:18px;padding:4px 8px}
+.grp{display:grid;grid-template-columns:4.4em repeat(2,minmax(0,1fr));gap:8px;align-items:center;padding:5px 12px 5px 5px;border-radius:12px;margin-top:10px}
+.grp b{font-size:19px}.grp button{min-height:44px;border:2px solid transparent;border-radius:9px;font-size:18px;background:var(--bg);padding:4px}
+.sec{background:light-dark(#f3e8c3,#4b4222)}.thr{background:light-dark(#c9e6f7,#1c4560)}
+.grp .ok{border-color:var(--ok);background:var(--okbg)}.grp .bad{border-color:var(--no);background:var(--nobg)}
+.ans .ok{border-color:var(--ok);background:var(--okbg)}.ans .bad{border-color:var(--no);background:var(--nobg)}
+.fb{margin-top:8px;border-radius:10px;padding:6px 14px;line-height:1.35;font-size:16px;background:var(--okbg)}
+.fb.x{background:var(--nobg)}
+.fb b{font-size:18px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.play .row .b{padding:6px 13px;font-size:16px}
+.kw{margin-top:8px}.play .kb{height:clamp(130px,30vw,180px)}.play .kw .kb{height:104px}.kw .w{padding-bottom:7px}
+@media(max-height:560px){.play .kw .kb{height:88px}}
+.staff{display:block;width:100%;height:auto;direction:ltr;background:#fff;border-radius:8px;color:#17242c;margin-bottom:8px}.staff.two{height:84px}
+.steps{direction:ltr;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-bottom:16px;align-items:end;height:190px}
+.steps div{background:var(--line);border-radius:6px 6px 0 0;margin-inline:2px;text-align:center;font-weight:700;padding-top:6px;direction:rtl;font-size:15px}
+.steps .d{background:var(--felt);color:#fff}
+.steps .cur{outline:3px dashed var(--pick);outline-offset:-3px}
+.steps .bad{background:#f0923a;color:#17242c}
+.steps .on{background:#ffd447;color:#17242c}
+.steps small{display:block;font-size:13px;font-weight:400}
+.figs{display:flex;flex-wrap:wrap;gap:8px 36px;margin:12px 0 8px}.figs b{display:block;white-space:nowrap;font:400 clamp(32px,10vw,48px)/1.1 "Suez One",serif;color:var(--pick)}.rec{font-weight:700;margin-bottom:14px}
+.res{display:grid;gap:10px;margin:20px 0}
+.res div{display:grid;grid-template-columns:6.6em minmax(0,1fr) auto 4em;gap:10px;align-items:center}
+.res u{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}.res u i{display:block;height:100%;background:var(--ok)}
+</style></head><body><div id="app"></div>
+<script>
+{
+/* ---------- תורת המוזיקה ---------- */
+const NAT=[0,2,4,5,7,9,11],NM=['דו','רה','מי','פה','סול','לה','סי'],MAJ=[0,2,4,5,7,9,11],RL='\u200f';
+const KEYS={'דו':[0,0],'סול':[4,0],'פה':[3,0],'רה':[1,0],'לה':[5,0],'סי♭':[6,-1],'מי♭':[2,-1],'מי':[2,0],'סי':[6,0],'לה♭':[5,-1],'רה♭':[1,-1],'פה♯':[3,1]};
+const LV={easy:['סול','פה','דו'],mid:['רה','לה','סי♭','מי♭'],hard:['מי','סי','לה♭','רה♭','פה♯']};
+const IV={
+ m2:{n:'סקונדה קטנה',s:1,z:'חצי טון'},
+ M2:{n:'סקונדה גדולה',s:2,z:'טון'},
+ m3:{n:'טרצה קטנה',s:3,z:'טון וחצי'},
+ M3:{n:'טרצה גדולה',s:4,z:'שני טונים'}};
+/* מדרגה k (מ-0) בסולם המז'ורי שמתחיל ב-key, באוקטבה o */
+const deg=(key,k,o)=>{const[t,a]=KEYS[key],x=t+k,l=x%7,oc=o+Math.floor(x/7),nat=12*(oc+1)+NAT[l],
+ m=12*(o+1)+NAT[t]+a+MAJ[k%7]+12*Math.floor(k/7);return{l,a:m-nat,o:oc,m}};
+const nm=n=>NM[n.l]+(n.a>0?'♯':n.a<0?'♭':'')+RL;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* מרווח אמיתי מתוך סולם: בוחרים סולם ומדרגה שמתאימים לסוג המבוקש */
+const pickIv=(id,dir)=>{const st=id[1]-1,key=rnd([...LV.easy,...LV.mid]),o=KEYS[key][0]>=5?3:4;
+ const ks=[0,1,2,3,4,5,6].filter(k=>deg(key,k+st,o).m-deg(key,k,o).m===IV[id].s),k=rnd(ks);
+ return{iv:id,lo:deg(key,k,o),hi:deg(key,k+st,o),key,k,st,dir}};
+
+/* ---------- צליל ---------- */
+let ac,out,timers=[],voices=[];const bufs={};
+const audio=()=>{if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();out=ac.createDynamicsCompressor();out.threshold.value=-14;const g=ac.createGain();g.gain.value=.9;out.connect(g).connect(ac.destination)}
+ if(ac.state!=='running')ac.resume().catch(()=>{})};
+const buf=m=>{if(bufs[m])return bufs[m];const r=ac.sampleRate,L=Math.floor(r*2.4),b=ac.createBuffer(1,L,r),d=b.getChannelData(0),f=440*2**((m-69)/12);
+ for(let p=1;p<=9;p++){const fp=f*p*Math.sqrt(1+.0004*p*p);if(fp>9000)break;const a=.32/p**1.25*(p===7?.3:1),dec=(1.3+p*.75)*(.6+f/700);
+  for(const dt of[.9996,1.0004]){const w=2*Math.PI*fp*dt/r,c=2*Math.cos(w);let y1=0,y2=-Math.sin(w),e=a/2;const k=Math.exp(-dec/r);
+   for(let i=0;i<L;i++){d[i]+=y1*e;e*=k;const y=c*y1-y2;y2=y1;y1=y}}}
+ let h=.05;for(let i=0;i<r*.03;i++){d[i]+=(Math.random()*2-1)*h;h*=.996}
+ const at=r*.004,rel=r*.25;for(let i=0;i<at;i++)d[i]*=i/at;for(let i=0;i<rel;i++)d[L-1-i]*=i/rel;
+ return bufs[m]=b};
+/* הקלטות של פסנתר כנף, אחת לכל שלושה חצאי טונים (piano/<midi>.mp3). הצליל המחושב שלמעלה הוא רק גיבוי אם ההקלטות לא נטענו */
+const REC=[51,54,57,60,63,66,69,72,75,78,81,84,87],rec={},near=m=>REC.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);
+const load=n=>rec[n]||(rec[n]={p:(async()=>{try{const r=await fetch(`piano/${n}.mp3`);if(!r.ok)throw 0;const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,b=await new O(2,1,44100).decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);
+ let i=0;while(i<d.length&&Math.abs(d[i])<.004)i++;rec[n].off=Math.max(0,i/b.sampleRate-.003);let e=0;for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let j=i;j<i+b.sampleRate;j++)e+=x[j]*x[j]/b.numberOfChannels}rec[n].g=.15*2**((60-n)/40)/Math.sqrt(e/b.sampleRate);/* עוצמה אחידה בין ההקלטות */rec[n].b=b}catch(e){setTimeout(()=>delete rec[n],3000)}})()});
+let turn=0;
+const hush=()=>{turn++;timers.forEach(clearTimeout);timers=[];if(ac)voices.forEach(v=>{try{v.g.gain.setTargetAtTime(0,ac.currentTime,.03);v.s.stop(ac.currentTime+.2)}catch(e){}});voices=[];document.querySelectorAll('[data-m].on').forEach(k=>k.classList.remove('on'))};
+/* seq: רשימת [צליל, זמן בשניות] */
+const play=(seq,show)=>{audio();if(!ac)return;hush();const my=turn,need=[...new Set(seq.map(x=>near(x[0])))];
+ if(ac.state==='running'&&need.every(n=>rec[n]&&rec[n].b))return sing(seq,show);
+ /* בלחיצה הראשונה מחכים שגם מנוע הצליל יתעורר וגם ההקלטות ייטענו */
+ Promise.race([Promise.all([ac.resume().catch(()=>{}),...need.map(n=>load(n).p)]),new Promise(r=>setTimeout(r,4000))]).then(()=>{if(my===turn)sing(seq,show)})};
+const sing=(seq,show)=>{const real=seq.every(x=>(rec[near(x[0])]||{}).b);if(!real)seq.forEach(x=>buf(x[0]));const t0=ac.currentTime+.06;
+ if(S.v==='ex'&&S.ans===null&&!S.heard&&ex(S.id).ear){S.heard=1;S.t0=Date.now()+60+1000*(ac.outputLatency||0)}
+ for(const[m,t]of seq){const s=ac.createBufferSource(),g=ac.createGain(),n=near(m);
+  if(real){s.buffer=rec[n].b;s.playbackRate.value=2**((m-n)/12);g.gain.value=rec[n].g}else s.buffer=buf(m);
+  s.connect(g).connect(out);s.start(t0+t,real?rec[n].off:0);voices.push({s,g});
+  const nx=seq.find(x=>x[1]>t);if(nx)g.gain.setTargetAtTime(0,t0+nx[1],.09);/* הפסנתרן מרים את האצבע */}
+ if(show&&(show!=='rest'||seq.length>1))follow(show==='late'?seq.filter(x=>x[1]>1):show==='rest'?seq.filter(x=>x[1]>0):seq,t0)};
+/* התאורה נצמדת לשעון של הצליל עצמו, כולל ההשהיה עד האוזניות, ולא לטיימר נפרד */
+const follow=(seq,t0)=>{const my=turn,end=Math.max(...seq.map(x=>x[1]))+.7;let lit=null;
+ const tick=()=>{if(my!==turn)return;const now=ac.currentTime-(ac.outputLatency||ac.baseLatency||0)-t0+.01,t=now>end?null:seq.reduce((a,x)=>x[1]<=now&&(a===null||x[1]>a)?x[1]:a,null);
+  if(t!==lit){document.querySelectorAll('[data-m].on').forEach(k=>k.classList.remove('on'));lit=t}
+  if(t!==null)seq.forEach(x=>{if(x[1]===t){const k=document.querySelector(`[data-m="${x[0]}"]`);if(k)k.classList.add('on')}});
+  if(now<=end)requestAnimationFrame(tick);else settle()};requestAnimationFrame(tick)};
+const ivSeq=(a,b,dir)=>dir==='both'?[[a,0],[b,0]]:dir==='down'?[[b,0],[a,.8]]:[[a,0],[b,.8]];
+/* מה נשמע כשהשאלה מופיעה: המרווח, או המדרגות הנתונות בתרגילי הסולם */
+const cue=()=>{const e=ex(S.id);if(e.ear)sound(S.q);else if(S.q.notes)play(scaleSeq(S.q.notes.slice(0,S.q.at)),e.kind==='steps')};
+const sound=(q,semi)=>play(ivSeq(q.lo.m,semi?q.lo.m+semi:q.hi.m,q.dir),S.ans!==null);/* מאירים קלידים רק אחרי שענו, כדי לא לגלות */
+
+/* ---------- התרגילים ----------
+   להוספת שיעור: מוסיפים איבר ל-LESSONS עם התרגילים שלו. השיעורים הקיימים נשארים. */
+const DIR={o:'dir',l:'איך שומעים',multi:1,v:[['up','בעלייה'],['down','בירידה'],['both','יחד']],d:['up','down','both']};
+const UD={...DIR,l:'כיוון',v:DIR.v.slice(0,2),d:['up']};
+const LEV={o:'lev',l:'רמה',v:[['easy','קל'],['mid','בינוני'],['hard','מאתגר']],d:['easy']};
+const FROM={o:'from',l:'סוג',v:[['1','סולם מלא'],['rnd','סולם חלקי']],d:['1']};
+const ear=(id,t,d,c)=>({id,t,d,n:10,kind:'choice',ear:1,opts:[DIR],c,ask:'איזה מרווח שמעת?',make:(o,x)=>pickIv(x,rnd(o.dir))});
+const LESSONS=[{id:'1',t:'שיעור 1: סולם מז׳ורי, סקונדות וטרצות',d:'מתחילים ממבנה הסולם, ואחר כך מאמנים את האוזן ואת הקריאה.',
+ sum:[['מבנה הסולם המז׳ורי','טון, טון, חצי, טון, טון, טון, חצי. חצאי הטונים נמצאים בין מדרגות 3–4 ו־7–8.'],
+  ['סקונדה','צעד לצליל השכן. גדולה = טון, קטנה = חצי טון. שמות שני הצלילים חייבים להיות סמוכים בסדר דו, רה, מי, פה, סול, לה, סי. למשל, סקונדה קטנה מעל פה היא סול♭ ולא פה♯, אף שבמקלדת זה אותו קליד. בסולם מז׳ורי יש 5 גדולות ו־2 קטנות.'],
+  ['טרצה','דילוג על צליל אחד. גדולה = שני טונים, קטנה = טון וחצי. גם בשמות מדלגים על שם אחד בדיוק. למשל, טרצה קטנה מעל מי♭ היא סול♭ (מדלגים על פה) ולא פה♯, אף שבמקלדת זה אותו קליד. בסולם מז׳ורי יש 3 גדולות ו־4 קטנות.'],
+  ['קונסוננס ודיסוננס','הטרצה היא מרווח קונסוננטי ונשמעת נעימה. הסקונדה היא מרווח דיסוננטי ונשמעת צורמת.']],
+ ex:[
+ {id:'steps',t:'מבנה הסולם',d:'איפה יש טון ואיפה חצי טון?',n:3,kind:'steps',opts:[FROM]},
+ {id:'scale',t:'בניית סולם מז׳ורי',d:'מקבלים צליל ובונים ממנו סולם על המקלדת',n:3,kind:'scale',opts:[LEV]},
+ ear('seconds','סקונדות בשמיעה','גדולה או קטנה?',['m2','M2']),
+ ear('thirds','טרצות בשמיעה','גדולה או קטנה?',['m3','M3']),
+ ear('mix','סקונדה או טרצה?','כל ארבעת המרווחים בשמיעה',['m2','M2','m3','M3']),
+ {id:'cons',t:'קונסוננס או דיסוננס?',d:'שני צלילים יחד: נעים או צורם?',n:8,kind:'choice',ear:1,opts:[],c:['m2','M2','m3','M3'],group:1,ask:'קונסוננס או דיסוננס?',make:(o,x)=>pickIv(x,'both')},
+ {id:'read',t:'קריאת מרווחים',d:'שני צלילים בחמשה: איזה מרווח זה?',n:10,kind:'choice',opts:[],c:['m2','M2','m3','M3'],ask:'איזה מרווח כתוב כאן?',make:(o,x)=>pickIv(x,rnd(['up','down']))},
+ {id:'place',t:'בניית מרווח',d:'מקבלים צליל ומוצאים את הצליל השני על המקלדת',n:8,kind:'place',opts:[UD],c:['m2','M2','m3','M3'],make:(o,x)=>pickIv(x,rnd(o.dir))}
+ ]}];
+const EX=LESSONS.flatMap(l=>l.ex),ex=id=>EX.find(e=>e.id===id);
+const group=iv=>iv[1]==='3'?'קונסוננס':'דיסוננס';
+
+/* ---------- מצב ושמירה ---------- */
+let store={opts:{},best:{}};try{const s=JSON.parse(localStorage.getItem('tirgul-v1'));if(s)store={opts:s.opts||{},best:s.best||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('tirgul-v1',JSON.stringify(store))}catch(e){}};
+const opt=e=>Object.fromEntries(e.opts.map(o=>{const v=(store.opts[e.id]||{})[o.o]||[],ok=v.filter(x=>o.v.some(y=>y[0]===x));return[o.o,ok.length?ok:o.d]}));
+let S={v:'home'};
+const start=id=>{const e=ex(id);let bag=[];if(e.c){while(bag.length<e.n)bag.push(...shuf(e.c));bag=shuf(bag.slice(0,e.n))}
+ S={v:'ex',id,i:0,bag,hist:[],used:[],givens:[],q:null,ans:null};next0()};
+/* זמן תשובה: בתרגילי שמיעה נמדד מתחילת ההשמעה הראשונה, ובשאר מרגע הצגת השאלה */
+const tm=x=>x<60?x.toFixed(1)+' שנ׳':Math.floor(Math.round(x)/60)+':'+String(Math.round(x)%60).padStart(2,'0')+' דק׳';
+/* לכל מצב של אותו תרגיל יש שיא משלו */
+const bid=e=>e.id+((opt(e).from||['1'])[0]==='1'?'':':part');
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid){if(S.t0)S.t0+=Date.now()-hid;hid=0}});
+/* המקום החסר הבא */
+const skip=(given,i)=>{while((given||[]).includes(i))i++;return i};
+const next0=()=>{const e=ex(S.id),o=opt(e);S.ans=null;S.heard=0;S.t0=Date.now();
+ if(e.make)S.q=e.make(o,S.bag[S.i]);
+ else{const pool=e.kind==='steps'?[...LV.easy,'רה','סי♭']:LV[o.lev[0]],key=rnd(pool.filter(k=>!S.used.includes(k)));S.used.push(key);
+  /* סולם חלקי: הטוניקה ועוד 1 עד 4 צלילים נתונים, במקומות אקראיים. מספר אחר בכל סולם בסיבוב */
+  const part=o.from&&o.from[0]==='rnd',cnt=part?rnd([1,2,3,4].filter(k=>!S.givens.includes(k))):0;S.givens.push(cnt);
+  const given=[0,...shuf([1,2,3,4,5,6,7]).slice(0,cnt)].sort();
+  S.q={key,part,given,need:part?8-given.length:1,at:skip(given,1),miss:0,here:0,msg:'',notes:[0,1,2,3,4,5,6,7].map(k=>deg(key,k,4))}}};
+const fin=ok=>{S.hist.push([S.q.iv||S.q.key,ok,Math.max(.1,(Date.now()-S.t0)/1000/(S.q.need||1))]);S.ans=S.ans||'done'};
+const next=()=>{hush();const e=ex(S.id);if(S.i+1>=e.n){const r=S.hist.filter(h=>h[1]).length,b=store.best[bid(e)],t=avg(S.hist.map(h=>h[2]));S.rec=!b||!b[0]&&r>0||r/e.n>b[0]/b[1]||(r/e.n===b[0]/b[1]&&(!b[2]||t<b[2]));if(S.rec){store.best[bid(e)]=[r,e.n,t];save()}dispatchEvent(new CustomEvent('tirgul:done',{detail:{id:bid(e).replace(':','-'),r,n:e.n,t}}));S.v='done';draw();scrollTo(0,0);return}
+ S.i++;next0();draw();cue()};
+
+/* ---------- ציור ---------- */
+const white=m=>NAT.includes(m%12),app=document.getElementById('app');
+const kb=(lo,hi,mark={},label=1)=>{while(!white(lo))lo--;while(!white(hi))hi++;let w=[],k='';for(let m=lo;m<=hi;m++)if(white(m))w.push(m);
+ const W=100/w.length;w.forEach((m,i)=>{if(m<hi&&!white(m+1))k+=`<button class="k ${mark[m+1]||''}" data-m="${m+1}" aria-label="${NM[NAT.indexOf(m%12)]} דיאז" style="left:${(i+1)*W-W*.3}%;width:${W*.6}%"></button>`});
+ return`<div class="kb">${w.map(m=>{const t=NM[NAT.indexOf(m%12)];return`<button class="w ${mark[m]||''}" data-m="${m}" aria-label="${t}">${label?t:''}</button>`}).join('')}${k}</div>`};
+const CLEF='M314 801Q300 854 291 906Q282 958 282 1012Q282 1059 288 1100Q295 1142 307 1177Q320 1217 341 1252Q362 1288 386 1311Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524 1156Q534 1106 534 1049Q534 978 515 908Q496 837 460 775Q423 713 372 666L407 498Q422 500 432 501Q442 502 447 502Q508 502 556 468Q604 433 632 377Q661 321 661 254Q661 177 622 116Q582 54 503 25Q508 8 532 -117Q538 -147 541 -164Q544 -182 545 -195Q546 -208 546 -225Q546 -275 522 -314Q497 -354 456 -376Q414 -398 363 -398Q311 -398 271 -378Q231 -359 208 -324Q185 -290 185 -245Q185 -197 212 -165Q238 -133 287 -133Q329 -133 356 -164Q382 -194 382 -236Q382 -272 357 -299Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472 -320Q511 -275 511 -205Q511 -188 507 -160Q503 -131 493 -91Q483 -51 478 -25Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96 184Q50 266 50 361Q50 451 91 530Q132 609 192 675Q253 741 314 801ZM341 826Q364 838 390 870Q416 903 440 945Q464 987 479 1030Q494 1072 494 1106Q494 1142 483 1163Q472 1184 445 1184Q421 1184 398 1162Q376 1140 358 1104Q341 1067 331 1022Q321 977 321 930Q321 898 328 872Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571 306Q549 341 512 362Q475 383 429 383ZM398 379Q371 373 347 354Q323 334 308 306Q294 279 294 248Q294 223 307 196Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 302 151Q271 176 254 212Q236 247 236 287Q236 330 254 370Q271 410 302 442Q334 474 374 490L345 641Q229 547 174 456Q120 366 120 277Q120 212 154 156Q188 100 247 66Q306 31 380 31Q400 31 420 35Q441 39 464 45Z',
+ SH='M97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97V-59L50 -71V32ZM195 70V214L128 197V54Z',
+ FL='M50 615H81V225Q118 262 165 262Q197 262 223 240Q249 219 249 178Q249 146 230 119Q211 92 179 65L110 6Q91 -10 76 -26Q61 -41 50 -55ZM81 12Q107 40 125 64Q143 87 153 105Q164 124 170 140Q175 156 175 170Q175 198 162 210Q149 223 134 223Q118 223 102 212Q87 200 81 180Z';
+const staff=(ns,slots,names)=>{const B=82,W=350,X=i=>slots===2?140+i*100:66+i*37;let s='';
+ for(let i=0;i<5;i++)s+=`<path d="M8 ${B-i*10}H${W-8}" stroke="currentColor"/>`;
+ s+=`<path d="${CLEF}" transform="translate(8 ${B+1}) scale(.042 -.042)"/>`;
+ ns.forEach((n,i)=>{const p=n.l+7*n.o-30,y=B-p*5,x=X(i);s+=`<g data-n="${i}" data-x="${x}">`;
+  for(let q=-2;q>=p;q-=2)s+=`<path d="M${x-10} ${B-q*5}h20" stroke="currentColor"/>`;
+  for(let q=10;q<=p;q+=2)s+=`<path d="M${x-10} ${B-q*5}h20" stroke="currentColor"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.6" transform="rotate(-20 ${x} ${y})"/>`;
+  if(names)s+=`<text x="${x}" y="120" font-size="13.5" font-weight="700" text-anchor="middle">${nm(n)}</text>`;s+='</g>';
+  if(n.a){const gx=x-20,gy=y+(n.a>0?5:4.6),d=n.a>0?SH:FL,at=`transform="translate(${gx} ${gy}) scale(.04 -.04)"`;
+   /* ההילה מצוירת כמעבר צבע ולא כפילטר, כדי שהתנועה תהיה חלקה בטלפון */
+   s+=`<g data-acc="${i}" data-x="${gx}" data-y="${gy}"><g class="halo" opacity="0"><circle cx="${gx+6.5}" cy="${y}" r="19" fill="url(#glow)"/><path d="${d}" ${at} fill="#ffb800" stroke="#ffc933" stroke-width="95" stroke-linejoin="round" opacity=".75"/></g><path class="gl" d="${d}" ${at}/></g>`}});
+ return`<svg class="staff ${slots===2?'two':''}" viewBox="0 16 ${W} 108" fill="currentColor" role="img" aria-label="חמשה במפתח סול"><radialGradient id="glow"><stop offset="0" stop-color="#ffd447"/><stop offset=".45" stop-color="#ffd447" stop-opacity=".7"/><stop offset="1" stop-color="#ffd447" stop-opacity="0"/></radialGradient>${s}</svg>`};
+/* סימני המפתח: [סדר האותיות, מקום כל סימן על החמשה, בצעדים מהקו התחתון] */
+const SIG={1:[[3,0,4,1,5,2,6],[8,5,9,6,3,7,4]],'-1':[[6,2,5,1,4,0,3],[4,7,3,6,2,5,1]]};
+const sigOf=q=>{const a=(q.notes.find(n=>n.a)||{}).a||0;return{a,ls:a?SIG[a][0].filter(l=>q.notes.some(n=>n.a&&n.l===l)):[]}};
+const sigText=q=>{const{a,ls}=sigOf(q),k=ls.length;return!k?'אין סימני היתק במפתח.':`${k===1?(a>0?'דיאז אחד':'במול אחד'):k+(a>0?' דיאזים':' במולים')} במפתח: ${ls.map(l=>nm({l,a})).join(', ')}.`};
+/* אחרי שהסולם נוגן: התווים מפנים מקום, וסימני ההיתק נעים אל ליד מפתח הסול */
+const signature=now=>{const q=S.q,sv=document.querySelector('.staff'),tx=document.getElementById('sig');if(!sv||!tx)return;q.sig=1;
+ const{a,ls}=sigOf(q),k=ls.length,x0=42+k*9+17,gap=(328-x0)/7,ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ const ns=[...sv.querySelectorAll('[data-n]')].map((g,i)=>({g,dx:k?x0+i*gap-g.dataset.x:0}));
+ const ac=[...sv.querySelectorAll('[data-acc]')].map(g=>{const i=+g.dataset.acc,o=ls.indexOf(q.notes[i].l);return{g,o,halo:g.querySelector('.halo'),cx:+g.dataset.x+6.5,cy:g.dataset.y-5,nx:ns[i].dx,dx:42+o*9-g.dataset.x,dy:82-SIG[a][1][o]*5+(a>0?5:4.6)-g.dataset.y}});
+ const total=k?700+k*450+1000:0,put=ms=>{const e=ease(ms/700);ns.forEach(n=>n.g.setAttribute('transform',`translate(${n.dx*e} 0)`));
+  ac.forEach(c=>{const u=ms-700-c.o*450,t=ease(u/1000),x=c.nx*e,h=ease((u+250)/300)*(1-ease((u-950)/450)),z=1+.35*h;
+   c.halo.setAttribute('opacity',h);c.g.setAttribute('transform',`translate(${x+(c.dx-x)*t+c.cx} ${c.dy*t+c.cy}) scale(${z}) translate(${-c.cx} ${-c.cy})`);c.g.style.fill=t>0?'#2077a6':''})};
+ const end=()=>{put(1e6);tx.className=now?'in':'in glow'};
+ if(now||!k||matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
+ const t0=performance.now(),step=t=>{if(!sv.isConnected)return;if(t-t0>=total+100)return end();put(t-t0);requestAnimationFrame(step)};requestAnimationFrame(step)};
+const settle=()=>{const q=S.q;if(S.v==='ex'&&ex(S.id).kind==='scale'&&q.at>7&&!q.sig)signature()};
+const btn=(a,t,c='',x='')=>`<button class="${c}" data-a="${a}" ${x}>${t}</button>`;
+const listen=t=>btn('play',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM16 8q3 4 0 8l1.6 1.2q4-5.200 0-10.400z"/></svg>${t}`,'listen');
+
+const home=()=>`<header><div class="in top"><div><h1>תרגול תורת המוזיקה</h1><p>כמה דקות ביום עם אוזניות, והאוזן מתחילה לזהות לבד.</p></div>${btn('demo','לשמוע סולם דו מז׳ור','b')}</div>${kb(60,innerWidth>700?84:72)}</header>
+<main class="in">${LESSONS.map(l=>`<section class="les"><h2>${l.t}</h2><p>${l.d}</p><div class="list">${l.ex.map(e=>{const b=store.best[bid(e)];return btn('open',`<b>${e.t}</b><span>${e.d}</span>${b?`<i>שיא ${b[0]} מתוך ${b[1]}${b[2]?`<small>${tm(b[2])}</small>`:''}</i>`:'<i class="go">להתחיל</i>'}`,'ex',`data-x="${e.id}"`)}).join('')}</div>
+<details><summary>סיכום השיעור</summary><dl>${l.sum.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details></section>`).join('')}
+<p class="note">לא שומעים? מגבירים את הווליום ומוודאים שהטלפון לא על שקט. השיאים נשמרים רק בדפדפן הזה. נאספת סטטיסטיקה אנונימית בלבד, בלי שמות ובלי עוגיות.</p></main>`;
+
+const nextBtn=()=>`<div class="row">${btn('next',S.i+1<ex(S.id).n?'הבא':'לסיכום','b main','id="next"')}`;
+const choice=e=>{const q=S.q,done=S.ans!==null,ids=e.group?['קונסוננס','דיסוננס']:e.c,right=e.group?group(q.iv):q.iv,I=IV[q.iv];
+ let h=e.ear?listen(done?'לשמוע שוב':'השמעה'):staff(q.dir==='down'?[q.hi,q.lo]:[q.lo,q.hi],2,done);
+ const one=(c,t)=>btn('ans',t,done?(c===right?'ok':c===S.ans?'bad':''):'',`data-x="${c}" ${IV[c]?`aria-label="${IV[c].n}"`:''} ${done?'disabled':''}`);
+ /* כשיש גם סקונדות וגם טרצות: פס נפרד בצבע משלו לכל סוג */
+ h+=ids.length===4?[['סקונדה','sec',ids.slice(0,2)],['טרצה','thr',ids.slice(2)]].map(([t,k,cs])=>`<div class="grp ${k}" role="group" aria-label="${t}"><b>${t}</b>${cs.map(c=>one(c,IV[c].s%2?'קטנה':'גדולה')).join('')}</div>`).join(''):`<div class="ans">${ids.map(c=>one(c,IV[c]?IV[c].n:c)).join('')}</div>`;
+ if(!done)return h+(e.ear?'':`<div class="row">${btn('peek','הצגת מקלדת עזר','b')}</div>${S.peek?`<div class="kw">${kb(q.lo.m-2,q.hi.m+5)}</div>`:''}`);
+ const ok=S.ans===right,f=q.dir==='down'?[q.hi,q.lo]:[q.lo,q.hi];
+ h+=`<div class="fb ${ok?'':'x'}" role="status"><b>${ok?'נכון!':'לא הפעם. זה היה '+(e.group?right:I.n)}</b>${nm(f[0])}–${nm(f[1])}: ${I.n}, ${I.z}.</div>`;
+ h+=nextBtn()+(e.ear?'':btn('play','השמעה','b'))+(!ok&&IV[S.ans]?btn('cmp',`לעומת ${IV[S.ans].n}`,'b'):'')+'</div>';
+ return h+`<div class="kw">${kb(q.lo.m-2,q.hi.m+5,{[q.lo.m]:'ok',[q.hi.m]:'ok'})}</div>`};
+const place=()=>{const q=S.q,I=IV[q.iv],up=q.dir==='up',from=up?q.lo:q.hi,to=up?q.hi:q.lo,done=S.ans!==null,ok=S.ans===to.m;
+ const mark={[from.m]:'ok'};if(done){mark[to.m]='ok';if(!ok)mark[S.ans]='bad'}
+ let h=staff(done?[from,to]:[from],2,1)+kb(from.m-5,from.m+5,mark);
+ if(done)h+=`<div class="fb ${ok?'':'x'}" role="status"><b>${ok?'נכון!':'לא הפעם. הצליל הוא '+nm(to)}</b>${I.n} = ${I.z}. ${nm(from)}–${nm(to)}.</div>${nextBtn()}${btn('play','השמעה','b')}</div>`;
+ return h};
+const steps=()=>{const q=S.q,done=q.at>7;let h=`<div class="steps">${q.notes.map((n,i)=>{const d=i<q.at||(q.given||[]).includes(i),x=i===q.at&&q.wrong;if(x)return`<div class="bad" style="height:${26+(x.m-q.notes[0].m)*6.1}%">${nm(x)}<small>${i+1}</small></div>`;return`<div ${d?`class="d" data-m="${n.m}"`:i===q.at?'class="cur"':''} style="height:${d?26+(n.m-q.notes[0].m)*6.1:26}%">${d?nm(n):'?'}<small>${i+1}</small></div>`}).join('')}</div>`;
+ if(!done)h+=`<p style="margin-bottom:12px">ממדרגה ${q.at} למדרגה ${q.at+1}:</p><div class="ans">${btn('step','טון','','data-x="2"')}${btn('step','חצי טון','','data-x="1"')}</div><div class="row">${btn('sofar',q.at===1?'לשמוע את הטוניקה':'לשמוע עד כאן','b')}</div>`;
+ return h+tail(done)};
+const scale=()=>{const q=S.q,done=q.at>7,mark={};q.notes.slice(0,q.at).forEach(n=>mark[n.m]='ok');if(q.bad)mark[q.bad]='bad';
+ return staff(q.notes.slice(0,q.at),8,1)+`<p id="sig" ${done&&sigOf(q).ls.length>4?'style="font-size:14.5px;padding-inline:6px"':''}>${done?sigText(q):'&nbsp;'}</p>`+kb(q.notes[0].m,q.notes[7].m,mark,0)+(done||q.msg?'':`<p style="margin-top:14px">המדרגה הבאה: ${q.at+1}</p>`)+tail(done)+(done?'':`<div class="row">${btn('hint','רמז','b')}${btn('sofar','לשמוע מההתחלה','b')}</div>`)};
+const tail=done=>{const q=S.q;if(done)return`<div class="fb" role="status"><b>${q.miss?'הסולם הושלם':'מושלם, בלי טעויות!'}</b>${q.key}${RL} מז׳ור: ${q.notes.map(nm).join(', ')}.${q.miss?` טעויות ורמזים בדרך: ${q.miss}.`:''}</div>${nextBtn()}${btn('sofar','לשמוע את הסולם','b')}</div>`;
+ return q.msg?`<div class="fb x" role="status">${q.msg}</div>`:''};
+const title=e=>{const q=S.q;return e.kind==='steps'?q.part?`משלימים את סולם ${q.key}${RL} מז׳ור`:`בונים את סולם ${q.key}${RL} מז׳ור, צעד אחר צעד`:e.kind==='scale'?`סולם מז׳ורי מ${q.key}${RL}`:e.kind==='place'?`${IV[q.iv].n} ${q.dir==='up'?'מעל ':'מתחת ל'}${nm(q.dir==='up'?q.lo:q.hi)}`:e.ask};
+const exv=()=>{const e=ex(S.id),o=opt(e);return`<div class="bar"><div class="in">${btn('home','חזרה')}<h1>${e.t}</h1></div></div><main class="in play">
+<div class="prog" role="img" aria-label="שאלה ${S.i+1} מתוך ${e.n}">${Array.from({length:e.n},(_,i)=>`<i class="${S.hist[i]?(S.hist[i][1]?'r':'x'):i===S.i?'c':''}"></i>`).join('')}</div>
+<h2 class="q">${title(e)}</h2>${{choice,place,steps,scale}[e.kind](e)}${S.ans!==null?'':e.opts.map(p=>`<div class="opts"><span>${p.l}:</span>${p.v.map(v=>btn('opt',v[1],'',`data-x="${p.o}:${v[0]}" aria-pressed="${o[p.o].includes(v[0])}"`)).join('')}</div>`).join('')}</main>`};
+const done=()=>{const e=ex(S.id),r=S.hist.filter(h=>h[1]).length,p=r/e.n,by={};S.hist.forEach(([k,ok,t])=>{const b=by[k]=by[k]||[0,0,[]];b[1]++;b[2].push(t);if(ok)b[0]++}),B=store.best[bid(e)];
+ return`<div class="bar"><div class="in">${btn('home','חזרה')}<h1>${e.t}</h1></div></div><main class="in play"><h2>${p===1?'מושלם!':p>=.8?'יפה מאוד':p>=.5?'בדרך הנכונה':'עוד סיבוב יעזור'}</h2>
+<div class="figs"><p><b>${r} מתוך ${e.n}</b>תשובות נכונות</p><p><b>${tm(avg(S.hist.map(h=>h[2])))}</b>${e.c?'זמן ממוצע לתשובה':bid(e)!==e.id?'זמן ממוצע לצעד':'זמן ממוצע לסולם'}</p></div>
+<p class="rec">${!r?'':S.rec?'זה השיא שלך בתרגיל הזה.':`השיא שלך: ${B[0]} מתוך ${B[1]}${B[2]?', '+tm(B[2]):''}.`}</p><p>${e.c?'לפי סוג המרווח, עם הזמן הממוצע:':'סולם נחשב נכון כשהוא נבנה בלי טעות ובלי רמז:'}</p>
+<div class="res">${Object.entries(by).map(([k,[a,b,t]])=>`<div><span>${IV[k]?IV[k].n:k+RL+' מז׳ור'}</span><u><i style="width:${a/b*100}%"></i></u><span>${a} מתוך ${b}</span><span>${tm(avg(t))}</span></div>`).join('')}</div>
+<div class="row">${btn('again','עוד סיבוב','b main')}${btn('home','לכל התרגילים','b')}</div></main>`};
+const draw=()=>{app.innerHTML=S.v==='home'?home():S.v==='done'?done():exv();if(S.v==='ex'&&S.q.sig)signature(1);const n=document.getElementById('next');if(n){n.focus({preventScroll:true});document.querySelector('main').lastElementChild.scrollIntoView({block:'nearest'})}};
+
+/* ---------- פעולות ---------- */
+const scaleSeq=ns=>ns.map((n,i)=>[n.m,i*.38]);
+const stepWord=s=>({1:'חצי טון',2:'טון',3:'טון וחצי',4:'שני טונים'})[s]||'יותר משני טונים';
+/* הצליל שהושלם. אם אחריו צליל נתון, או שהסולם הושלם, מנגנים שוב מהטוניקה עד המקום החסר הבא */
+const after=(q,i)=>{const n=[q.notes[i].m,0];return q.at===i+1&&q.at<=7?[n]:[n,...scaleSeq(q.notes.slice(0,q.at)).map(([m,t])=>[m,t+1])]};
+const right=()=>{const q=S.q;q.at=skip(q.given,q.at+1);q.msg='';q.bad=0;q.here=0;if(q.at>7){fin(!q.miss)}};
+const act={
+ demo(){play(MAJ.concat(12).map((s,i)=>[60+s,i*.38]),1)},
+ open(x){audio();location.hash=x},
+ home(){hush();if(location.hash)location.hash='';else{S={v:'home'};draw()}},
+ again(){start(S.id);draw();scrollTo(0,0);cue()},
+ next,
+ play(){sound(S.q)},
+ cmp(){sound(S.q,IV[S.ans].s)},
+ peek(){S.peek=!S.peek;draw()},
+ ans(x){if(S.ans!==null)return;const e=ex(S.id);S.ans=x;fin(x===(e.group?group(S.q.iv):S.q.iv));draw();if(!e.ear)sound(S.q)},
+ step(x){const q=S.q,p=q.notes[q.at-1],need=q.notes[q.at].m-p.m;q.wrong=null;if(+x===need){const i=q.at;right();play(after(q,i),'rest')}
+  else{q.miss++;q.msg=`זה היה ${stepWord(+x)}, וכאן צריך צעד אחר. הקשיבו ונסו שוב.`;play([[p.m+ +x,0]]);
+   /* הצליל השגוי נשאר במקומו עד לבחירה הבאה */
+   const g=q.notes[q.at];q.wrong={l:g.l,a:g.a+(+x-need),m:p.m+ +x}}draw()},
+ hint(){const q=S.q,p=q.notes[q.at-1];q.miss++;q.bad=0;q.msg=`מ${nm(p)} צריך לעלות ${stepWord(q.notes[q.at].m-p.m)}.`;draw()},
+ sofar(){play(scaleSeq(S.q.notes.slice(0,S.q.at)),1)},
+ opt(x){const e=ex(S.id),[g,v]=x.split(':'),p=e.opts.find(o=>o.o===g);let c=opt(e)[g];
+  if(p.multi){c=c.includes(v)?c.filter(y=>y!==v):[...c,v];if(!c.length)return}else c=[v];
+  store.opts[e.id]={...store.opts[e.id],[g]:c};save();
+  if(!p.multi)start(e.id);else if(S.ans===null){next0();}draw();if(S.ans===null&&(!p.multi||e.ear))cue()}};
+const key=m=>{const e=S.v==='ex'&&ex(S.id);
+ if(e&&e.kind==='place'&&S.ans===null){const q=S.q,up=q.dir==='up',f=up?q.lo:q.hi,t=up?q.hi:q.lo;if(m===f.m)return play([[m,0]]);S.ans=m;fin(m===t.m);draw();
+  /* אחרי טעות נשמע קודם מה שנבחר, ואחרי הפסקה המרווח הנכון, עם תאורה */
+  return m===t.m?play([[f.m,0],[m,.5]]):play([[f.m,0],[m,.5],[f.m,1.8],[t.m,2.3]],'late')}
+ if(e&&e.kind==='scale'&&S.q.at<=7){const q=S.q,p=q.notes[q.at-1],n=q.notes[q.at];if(m===n.m){const i=q.at;right();draw();return play(after(q,i),'rest')}/* rest: הקליד שנלחץ נשאר בצבע של תשובה נכונה, ורק הניגון החוזר נדלק בצהוב */
+  if(m===p.m)return play([[m,0]]);
+  q.miss++;q.here++;q.bad=m;q.msg=m<p.m?'בסולם עולה הצליל הבא תמיד גבוה יותר.':`מ${nm(p)} עליתם ${stepWord(m-p.m)}. כאן צריך ${q.here>1?stepWord(n.m-p.m):'צעד אחר'}.`;draw();return play([[m,0]])}
+ play([[m,0]],1)};
+app.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(b.dataset.m)key(+b.dataset.m);else if(act[b.dataset.a])act[b.dataset.a](b.dataset.x)});
+const route=()=>{hush();const id=location.hash.slice(1);if(ex(id)){start(id);draw();if(ac)cue()}else{S={v:'home'};draw()}scrollTo(0,0)};
+addEventListener('hashchange',route);
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);
+const boot=d=>{if(d&&(d.v==='home'||ex(d.id))&&(d.v==='home'?'':d.id)===location.hash.slice(1)){S=d;draw()}else route()};
+REC.forEach(load);
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+/*TEST*/
+}
+</script><script src="stats.js"></script></body></html>
