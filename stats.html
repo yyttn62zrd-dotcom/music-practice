@@ -18,31 +18,34 @@ p{margin:14px 0 0}.n{color:var(--soft);font-size:15px}label{display:flex;gap:10p
 <div id="d" hidden>
 <div class="per"><button data-p="" aria-pressed="true">הכול</button><button data-p="30">חודש</button><button data-p="7">שבוע</button></div>
 <p class="big" id="v" role="status">טוען…</p>
-<table><thead><tr><th>תרגיל</th><th>הושלם</th><th>ציון ממוצע</th><th>זמן לשאלה</th></tr></thead><tbody id="b"></tbody></table>
+<table><thead><tr><th>תרגיל</th><th>הושלם</th><th>תלמידים שונים*</th><th>ציון ממוצע</th><th>זמן לשאלה</th></tr></thead><tbody id="b"></tbody></table>
+<p class="n">* מספר משוער: נספרים מכשירים, כי האתר לא יודע מי התלמיד. מי שמתרגל גם בטלפון וגם במחשב נספר פעמיים.</p>
 <p class="n">הזמן הוא ממוצע מקורב. הנתונים מתעדכנים תוך כדקה. הספירה מתחילה ב-1.1.2027 בשעה 12:00.</p>
 <label><input type="checkbox" id="me">לא לספור את המכשיר הזה</label><p><button id="out">יציאה</button></p></div></main>
-<script src="stats.js"></script><script>
+<script src="stats.js?v=2"></script><script>
 const EXS=[['steps','מבנה הסולם: סולם מלא',3],['steps-part','מבנה הסולם: סולם חלקי',3],['scale','בניית סולם מז׳ורי',3],['seconds','סקונדות בשמיעה',10],['thirds','טרצות בשמיעה',10],['mix','סקונדה או טרצה?',10],['cons','קונסוננס או דיסוננס?',8],['read','קריאת מרווחים',10],['place','בניית מרווח',8]];
 const v=document.getElementById('v'),b=document.getElementById('b'),me=document.getElementById('me');let run=0;
 const f=document.getElementById('f'),d=document.getElementById('d'),k=document.getElementById('k'),er=document.getElementById('er');
 let key='';try{key=localStorage.getItem('stats-key')||''}catch(e){}
 const show=(on,msg='')=>{d.hidden=!on;f.hidden=on;er.textContent=msg};
 const forget=msg=>{key='';run++;try{localStorage.removeItem('stats-key')}catch(e){}b.innerHTML='';v.textContent='';k.value='';show(false,msg)};
-/* תחילת הספירה, בשעה עגולה כי GoatCounter סופר לפי שעות. מה שלפניה לא נכלל בדף */
-const T0=new Date('2027-01-01T10:00:00Z');
-/* כל הספירות לתקופה, עד 100 נתיבים בכל פנייה */
-const all=async per=>{const now=new Date(),early=now<T0,w=new Date(now-(per||1)*864e5);w.setUTCMinutes(0,0,0);const st=early||per&&w>T0?w:T0,got={},ids=[];
+/* מה שלפני T0 לא נכלל בדף. שבוע וחודש = היום ו-6 או 29 הימים שלפניו.
+   מכשירים שונים בתקופה = פעם ראשונה בכלל, או שהפעם הקודמת הייתה לפני תחילת התקופה.
+   כל הספירות לתקופה, עד 100 נתיבים בכל פנייה */
+const all=async per=>{const now=new Date(),early=now<T0,w=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(per||1)+1),s0=dayNo(w);const st=early||per&&w>T0?w:T0,got={},ids=[];
  for(let i=0;i<10;i++){const q=new URLSearchParams({limit:100,start:st.toISOString().replace(/\.\d+/,'')});if(ids.length)q.set('exclude_paths',ids.join(','));
-  const r=await fetch(`https://${GC}.goatcounter.com/api/v0/stats/hits?${q}`,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},credentials:'omit',cache:'no-store'});if(!r.ok)throw r.status;
-  const j=await r.json();for(const h of j.hits||[]){got[h.path]=(got[h.path]||0)+h.count;ids.push(h.path_id)}if(!j.more)break}
+  let r;for(let t=0;t<4;t++){r=await fetch(`https://${GC}.goatcounter.com/api/v0/stats/hits?${q}`,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},credentials:'omit',cache:'no-store'});if(r.status!==429)break;await new Promise(z=>setTimeout(z,1200))}if(!r.ok)throw r.status;
+  const j=await r.json();for(const h of j.hits||[]){ids.push(h.path_id);const g=h.path.match(/^(.+)-dev-(\d+)$/);
+   if(!g)got[h.path]=(got[h.path]||0)+h.count;
+   else if(per)for(const x of h.stats||[])if(+g[2]>Date.parse(x.day)/864e5-s0)got[devEv(g[1],'new')]=(got[devEv(g[1],'new')]||0)+x.daily}if(!j.more)break}
  return early?{}:got};
 const load=async per=>{const me=++run;if(!GC){show(true);v.textContent='הסטטיסטיקה עוד לא חוברה.';return}if(!key)return show(false);show(true);v.textContent='טוען…';b.innerHTML='';
  try{const g=await all(per);if(me!==run)return;try{localStorage.setItem('stats-key',key)}catch(e){}
-  const rows=EXS.map(([id,t,n])=>{const s=[...Array(n+1).keys()].map(r=>g[scoreEv(id,r)]||0),c=s.reduce((x,y)=>x+y,0);if(!c)return[t,0];
+  const rows=EXS.map(([id,t,n])=>{const s=[...Array(n+1).keys()].map(r=>g[scoreEv(id,r)]||0),c=s.reduce((x,y)=>x+y,0);if(!c)return[t,0,0];
    const m=TB.map((x,i)=>g[timeEv(id,i)]||0),z=m.reduce((x,y)=>x+y,0);
-   return[t,c,Math.round(100*s.reduce((x,y,r)=>x+y*r,0)/c/n)+'%',z?Math.round(m.reduce((x,y,i)=>x+y*TB[i][1],0)/z)+' שנ׳':'–']});
+   return[t,c,g[devEv(id,'new')]||0,Math.round(100*s.reduce((x,y,r)=>x+y*r,0)/c/n)+'%',z?Math.round(m.reduce((x,y,i)=>x+y*TB[i][1],0)/z)+' שנ׳':'–']});
   v.innerHTML=`<b>${+(g['/app']||0)}</b> כניסות`;
-  b.innerHTML=rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]||'–'}</td><td>${r[3]||'–'}</td></tr>`).join('')}
+  b.innerHTML=rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]||'–'}</td><td>${r[3]||'–'}</td><td>${r[4]||'–'}</td></tr>`).join('')}
  catch(e){if(me!==run)return;if(e===401||e===403)forget('המפתח לא התקבל. כדאי להעתיק אותו שוב.');else v.textContent='לא הצלחתי לטעון את הנתונים. כדאי לנסות שוב בעוד דקה.'}};
 f.onsubmit=e=>{e.preventDefault();key=k.value.trim();load('')};document.getElementById('out').onclick=()=>forget('');
 document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{document.querySelectorAll('[data-p]').forEach(y=>y.setAttribute('aria-pressed',y===x));load(x.dataset.p)});
